@@ -1,16 +1,13 @@
 ## Snowfall
-
 UT2004 mutator that makes it snow on every map.
 
 ### Install
-
 1. Copy `Snowfall.u` and `Snowfall.ucl` to the server's `System` folder.
 2. Add the mutator: `?Mutator=Snowfall.MutSnowfall`
 
 Clients download `Snowfall.u` automatically; no `ServerPackages` required.
 
 ### Settings
-
 Change them in the in-game mutator configuration, in WebAdmin, or in the server's `Snowfall.ini`:
 
 ```ini
@@ -39,7 +36,6 @@ bReplaceMapWeather=False
 | `bReplaceMapWeather` | Hide the map's own weather and show this snow instead. Overrides `bSkipMapsWithWeather`. |
 
 ### Notes
-
 - Snow falls everywhere, including indoors, unless the map has its own weather blocker volumes and `bReplaceMapWeather` is on.
 - Players with Weather Effects off or Low detail see a slightly different particle effect, and it never uses blocker volumes.
 - Works with 3369 and 3374 clients.
