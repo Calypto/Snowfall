@@ -1,0 +1,5 @@
+# Track only the source classes and the readme
+/*
+!/.gitignore
+!/Classes/
+!/README.md
