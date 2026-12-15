@@ -4,7 +4,7 @@ UT2004 mutator that makes it snow on every map.
 ![Shot](1.jpg)![Shot](2.jpg)
 
 ### Installation
-1. Copy `Snowfall.u` and `Snowfall.ucl` to the server's `System` folder.
+1. Copy `Snowfall.u` and `Snowfall.ucl` to the `System` folder.
 2. Add the mutator: `?Mutator=Snowfall.MutSnowfall`
 
 Clients download `Snowfall.u` automatically; no `ServerPackages` required.
