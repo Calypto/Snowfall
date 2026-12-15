@@ -1,4 +1,5 @@
 // Snowfall - Anonymous/Calypto, Dec. 2026
+// https://github.com/Calypto/Snowfall
 // Makes it snow on every client, like DM-CBP2-Niflheim.
 // Normal path: SnowfallEffect, a native xWeatherEffect (all particle work in C++, no script per frame).
 // xWeatherEffect natively stops on Low detail or with the client's "Weather Effects" option off, so with
@@ -11,6 +12,7 @@ var() config float FlakeSizeMin;         // flake half-size in UU
 var() config float FlakeSizeMax;
 var() config float FallSpeedMin;         // fall speed in UU per second
 var() config float FallSpeedMax;
+var() config float SnowRange;            // sideways radius of the snow box around the camera, in UU
 var() config float Deviation;            // native snow only: per-frame chance of a random sideways kick (0 = straight fall)
 var() config float Brightness;           // 1 = full, lower dims; above 1 only lifts faint native flakes
 var() config bool  bForceSnow;           // also show snow to clients with Weather Effects off or Low detail
@@ -24,6 +26,7 @@ var range RSpeed;
 var bool  bRForce;
 var float RBrightness;
 var float RDeviation;
+var float RRange;
 var bool  bRReplace;
 var name  RBlockerTag; // volumes with this Tag block our native snow (the replaced map weather's blockers)
 
@@ -38,13 +41,13 @@ const NativeFullGlow = 3.0;
 
 // Settings pages (in-game mutator config and WebAdmin)
 var localized string SnowGroup;
-var localized string PropsDisplayText[10];
-var localized string PropsDescText[10];
+var localized string PropsDisplayText[11];
+var localized string PropsDescText[11];
 
 replication
 {
 	reliable if ( bNetInitial && Role == ROLE_Authority )
-		RFlakes, RSize, RSpeed, bRForce, RBrightness, RDeviation, bRReplace, RBlockerTag;
+		RFlakes, RSize, RSpeed, bRForce, RBrightness, RDeviation, RRange, bRReplace, RBlockerTag;
 }
 
 function PostBeginPlay()
@@ -76,6 +79,7 @@ function PostBeginPlay()
 	bRForce = bForceSnow;
 	RBrightness = FClamp(Brightness, 0.1, 2.0);
 	RDeviation  = FClamp(Deviation, 0.0, 1.0);
+	RRange      = FClamp(SnowRange, 100.0, 3000.0);
 
 	if ( Level.NetMode != NM_DedicatedServer )
 		SpawnSnow();
@@ -128,6 +132,7 @@ simulated function Timer()
 simulated function UpdateSnow()
 {
 	local byte Mode;
+	local RangeVector Box;
 
 	if ( Level.DetailMode != DM_Low && bool(ConsoleCommand("get ini:Engine.Engine.ViewportManager WeatherEffects")) )
 		Mode = 1;
@@ -157,6 +162,14 @@ simulated function UpdateSnow()
 		class'SnowfallEffect'.default.Tag          = RBlockerTag; // Spawned() -> CacheBlockers() uses it
 		class'SnowfallEffect'.default.ScaleGlow    = NativeFullGlow * RBrightness;
 		class'SnowfallEffect'.default.deviation    = RDeviation;
+		Box = class'SnowfallEffect'.default.Position;
+		Box.X.Min = -RRange;
+		Box.X.Max =  RRange;
+		Box.Y.Min = -RRange;
+		Box.Y.Max =  RRange;
+		class'SnowfallEffect'.default.Position = Box;
+		// Flakes beyond maxPclEyeDist are killed, so cover the box's farthest corner (wastes no spawns)
+		class'SnowfallEffect'.default.maxPclEyeDist = Sqrt(2.0 * RRange * RRange + Square(FMax(Box.Z.Max, -Box.Z.Min))) + 20.0;
 		SnowEffect = Spawn(class'SnowfallEffect');
 		if ( SnowEffect == None )
 			Mode = 0; // retry on the next timer
@@ -165,7 +178,7 @@ simulated function UpdateSnow()
 	{
 		SnowEmitter = Spawn(class'SnowfallEmitter');
 		if ( SnowEmitter != None )
-			SnowEmitter.Configure(RFlakes, RSize, RSpeed, RBrightness);
+			SnowEmitter.Configure(RFlakes, RSize, RSpeed, RBrightness, RRange);
 		else
 			Mode = 0;
 	}
@@ -176,16 +189,17 @@ static function FillPlayInfo(PlayInfo PlayInfo)
 {
 	Super.FillPlayInfo(PlayInfo);
 
-	PlayInfo.AddSetting(default.SnowGroup, "Flakes",               default.PropsDisplayText[0], 0, 1, "Text", "4;1:4000");
-	PlayInfo.AddSetting(default.SnowGroup, "FlakeSizeMin",         default.PropsDisplayText[1], 0, 2, "Text", "5;0.1:50");
-	PlayInfo.AddSetting(default.SnowGroup, "FlakeSizeMax",         default.PropsDisplayText[2], 0, 3, "Text", "5;0.1:50");
-	PlayInfo.AddSetting(default.SnowGroup, "FallSpeedMin",         default.PropsDisplayText[3], 0, 4, "Text", "6;1:2000");
-	PlayInfo.AddSetting(default.SnowGroup, "FallSpeedMax",         default.PropsDisplayText[4], 0, 5, "Text", "6;1:2000");
-	PlayInfo.AddSetting(default.SnowGroup, "Brightness",           default.PropsDisplayText[8], 0, 6, "Text", "4;0.1:2");
-	PlayInfo.AddSetting(default.SnowGroup, "Deviation",            default.PropsDisplayText[9], 0, 7, "Text", "5;0:1");
-	PlayInfo.AddSetting(default.SnowGroup, "bForceSnow",           default.PropsDisplayText[5], 0, 8, "Check");
-	PlayInfo.AddSetting(default.SnowGroup, "bSkipMapsWithWeather", default.PropsDisplayText[6], 0, 9, "Check");
-	PlayInfo.AddSetting(default.SnowGroup, "bReplaceMapWeather",   default.PropsDisplayText[7], 0, 10, "Check");
+	PlayInfo.AddSetting(default.SnowGroup, "Flakes",               default.PropsDisplayText[0],  0, 1,  "Text", "4;1:4000");
+	PlayInfo.AddSetting(default.SnowGroup, "SnowRange",            default.PropsDisplayText[10], 0, 2,  "Text", "4;100:3000");
+	PlayInfo.AddSetting(default.SnowGroup, "FlakeSizeMin",         default.PropsDisplayText[1],  0, 3,  "Text", "5;0.1:50");
+	PlayInfo.AddSetting(default.SnowGroup, "FlakeSizeMax",         default.PropsDisplayText[2],  0, 4,  "Text", "5;0.1:50");
+	PlayInfo.AddSetting(default.SnowGroup, "FallSpeedMin",         default.PropsDisplayText[3],  0, 5,  "Text", "6;1:2000");
+	PlayInfo.AddSetting(default.SnowGroup, "FallSpeedMax",         default.PropsDisplayText[4],  0, 6,  "Text", "6;1:2000");
+	PlayInfo.AddSetting(default.SnowGroup, "Brightness",           default.PropsDisplayText[8],  0, 7,  "Text", "4;0.1:2");
+	PlayInfo.AddSetting(default.SnowGroup, "Deviation",            default.PropsDisplayText[9],  0, 8,  "Text", "5;0:1");
+	PlayInfo.AddSetting(default.SnowGroup, "bForceSnow",           default.PropsDisplayText[5],  0, 9,  "Check");
+	PlayInfo.AddSetting(default.SnowGroup, "bSkipMapsWithWeather", default.PropsDisplayText[6],  0, 10, "Check");
+	PlayInfo.AddSetting(default.SnowGroup, "bReplaceMapWeather",   default.PropsDisplayText[7],  0, 11, "Check");
 }
 
 static event string GetDescriptionText(string PropName)
@@ -202,6 +216,7 @@ static event string GetDescriptionText(string PropName)
 		case "bReplaceMapWeather":   return default.PropsDescText[7];
 		case "Brightness":           return default.PropsDescText[8];
 		case "Deviation":            return default.PropsDescText[9];
+		case "SnowRange":            return default.PropsDescText[10];
 	}
 	return Super.GetDescriptionText(PropName);
 }
@@ -215,6 +230,7 @@ defaultproperties
 	FallSpeedMax=60.0
 	Brightness=0.4
 	Deviation=0.1
+	SnowRange=550.0
 	bForceSnow=True
 	bSkipMapsWithWeather=True
 	bReplaceMapWeather=False
@@ -232,6 +248,7 @@ defaultproperties
 	PropsDisplayText(7)="Replace map weather"
 	PropsDisplayText(8)="Brightness"
 	PropsDisplayText(9)="Flake wobble"
+	PropsDisplayText(10)="Snow range"
 	PropsDescText(0)="Number of snowflakes around each player (1 to 4000)."
 	PropsDescText(1)="Smallest flake size, in Unreal units."
 	PropsDescText(2)="Largest flake size, in Unreal units."
@@ -242,11 +259,12 @@ defaultproperties
 	PropsDescText(7)="Hide the map's own weather and show snow instead. Overrides Skip maps with weather."
 	PropsDescText(8)="Snow brightness (0.1 to 2). 1 is full brightness; lower dims the snow. Above 1 only brightens faint flakes of the normal snow."
 	PropsDescText(9)="Random sideways wobble of the normal snow (0 to 1). 0 falls straight; 0.4 is the engine default. It is a chance per frame, so it wobbles more at high frame rates. The fallback snow ignores it."
+	PropsDescText(10)="How far the snow reaches around each player, sideways, in Unreal units (100 to 3000). The same number of flakes is spread over the area, so a larger range needs more flakes to stay as dense."
 
 	RemoteRole=ROLE_SimulatedProxy
 	bAlwaysRelevant=True
 	bAddToServerPackages=True
 	GroupName="Snowfall"
 	FriendlyName="Snowfall"
-	Description="Makes it snow on every map that has no weather of its own, and can replace the weather of maps that do.||Anonymous/Calypto, Dec. 2026"
+	Description="Makes it snow on every map that has no weather of its own, and can replace the weather of maps that do.||Anonymous/Calypto, Dec. 2026|https://github.com/Calypto/Snowfall"
 }

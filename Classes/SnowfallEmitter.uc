@@ -24,13 +24,17 @@ simulated function PostBeginPlay()
 }
 
 // Called by MutSnowfall right after spawning, before the first Tick initializes the sprite emitter
-simulated function Configure(int Flakes, range FlakeSize, range FallSpeed, float Brightness)
+simulated function Configure(int Flakes, range FlakeSize, range FallSpeed, float Brightness, float Radius)
 {
 	local float Rate;
 
 	Emitters[0].StartSizeRange.X = FlakeSize;
 	Emitters[0].StartVelocityRange.Z.Min = -FallSpeed.Max;
 	Emitters[0].StartVelocityRange.Z.Max = -FallSpeed.Min;
+	Emitters[0].StartLocationRange.X.Min = -Radius;
+	Emitters[0].StartLocationRange.X.Max =  Radius;
+	Emitters[0].StartLocationRange.Y.Min = -Radius;
+	Emitters[0].StartLocationRange.Y.Max =  Radius;
 	Emitters[0].Opacity = FMin(Brightness, 1.0); // flakes are already full white; Opacity only applies below 1
 
 	Rate = 2.0 * Flakes / (Emitters[0].LifetimeRange.Min + Emitters[0].LifetimeRange.Max);
