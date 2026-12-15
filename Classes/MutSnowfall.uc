@@ -189,14 +189,14 @@ static function FillPlayInfo(PlayInfo PlayInfo)
 {
 	Super.FillPlayInfo(PlayInfo);
 
-	PlayInfo.AddSetting(default.SnowGroup, "Flakes",               default.PropsDisplayText[0],  0, 1,  "Text", "4;1:4000");
-	PlayInfo.AddSetting(default.SnowGroup, "SnowRange",            default.PropsDisplayText[10], 0, 2,  "Text", "4;100:3000");
-	PlayInfo.AddSetting(default.SnowGroup, "FlakeSizeMin",         default.PropsDisplayText[1],  0, 3,  "Text", "5;0.1:50");
-	PlayInfo.AddSetting(default.SnowGroup, "FlakeSizeMax",         default.PropsDisplayText[2],  0, 4,  "Text", "5;0.1:50");
-	PlayInfo.AddSetting(default.SnowGroup, "FallSpeedMin",         default.PropsDisplayText[3],  0, 5,  "Text", "6;1:2000");
-	PlayInfo.AddSetting(default.SnowGroup, "FallSpeedMax",         default.PropsDisplayText[4],  0, 6,  "Text", "6;1:2000");
-	PlayInfo.AddSetting(default.SnowGroup, "Brightness",           default.PropsDisplayText[8],  0, 7,  "Text", "4;0.1:2");
-	PlayInfo.AddSetting(default.SnowGroup, "Deviation",            default.PropsDisplayText[9],  0, 8,  "Text", "5;0:1");
+	PlayInfo.AddSetting(default.SnowGroup, "Flakes",               default.PropsDisplayText[0],  0, 1,  "Text", "12;1:4000");
+	PlayInfo.AddSetting(default.SnowGroup, "SnowRange",            default.PropsDisplayText[10], 0, 2,  "Text", "12;100:3000");
+	PlayInfo.AddSetting(default.SnowGroup, "FlakeSizeMin",         default.PropsDisplayText[1],  0, 3,  "Text", "12;0.1:50");
+	PlayInfo.AddSetting(default.SnowGroup, "FlakeSizeMax",         default.PropsDisplayText[2],  0, 4,  "Text", "12;0.1:50");
+	PlayInfo.AddSetting(default.SnowGroup, "FallSpeedMin",         default.PropsDisplayText[3],  0, 5,  "Text", "12;1:2000");
+	PlayInfo.AddSetting(default.SnowGroup, "FallSpeedMax",         default.PropsDisplayText[4],  0, 6,  "Text", "12;1:2000");
+	PlayInfo.AddSetting(default.SnowGroup, "Brightness",           default.PropsDisplayText[8],  0, 7,  "Text", "12;0.1:2");
+	PlayInfo.AddSetting(default.SnowGroup, "Deviation",            default.PropsDisplayText[9],  0, 8,  "Text", "12;0:1");
 	PlayInfo.AddSetting(default.SnowGroup, "bForceSnow",           default.PropsDisplayText[5],  0, 9,  "Check");
 	PlayInfo.AddSetting(default.SnowGroup, "bSkipMapsWithWeather", default.PropsDisplayText[6],  0, 10, "Check");
 	PlayInfo.AddSetting(default.SnowGroup, "bReplaceMapWeather",   default.PropsDisplayText[7],  0, 11, "Check");
