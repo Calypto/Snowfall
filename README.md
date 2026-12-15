@@ -1,7 +1,9 @@
 ## Snowfall
 UT2004 mutator that makes it snow on every map.
 
-### Install
+![Shot](1.jpg)![Shot](2.jpg)
+
+### Installation
 1. Copy `Snowfall.u` and `Snowfall.ucl` to the server's `System` folder.
 2. Add the mutator: `?Mutator=Snowfall.MutSnowfall`
 
@@ -18,7 +20,7 @@ FlakeSizeMax=2.5
 FallSpeedMin=40
 FallSpeedMax=60
 Brightness=0.4
-Deviation=0.0
+Deviation=0.1
 bForceSnow=True
 bSkipMapsWithWeather=True
 bReplaceMapWeather=False
